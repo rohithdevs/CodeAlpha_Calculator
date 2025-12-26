@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Modern Digital Calculator</title>
+
+<style>
+:root{
+  --bg:#0d0d0d;
+  --panel:#1a1a1a;
+  --btn:#2a2a2a;
+  --accent:#6a5acd;
+  --text:#fff;
+}
+
+/* ===== THEMES ===== */
+body.glass{
+  --panel:rgba(255,255,255,0.15);
+  --btn:rgba(255,255,255,0.18);
+  backdrop-filter: blur(20px);
+}
+
+body.neon{
+  --accent:#b026ff;        /* 🔹 Change neon color here */
+  --panel:#000000;
+  --btn:rgb(32, 24, 65);
+}
+
+/* ===== BASE ===== */
+*{
+  box-sizing:border-box;
+  font-family:Segoe UI, sans-serif;
+}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  display:flex;
+  height:100vh;
+  justify-content:center;
+  align-items:center;
+}
+
+/* ===== LAYOUT ===== */
+.app{
+  display:flex;
+  gap:20px;
+}
+
+/* ===== CALCULATOR ===== */
+.calculator{
+  width:380px;
+  background:var(--panel);
+  padding:20px;
+  border-radius:20px;
+  box-shadow:0 20px 50px rgba(0,0,0,.4);
+}
+
+/* ===== DISPLAY ===== */
+.display{
+  height:80px;
+  width:100%;
+  font-size:2.5rem;
+  padding:15px;
+  text-align:right;
+  border:none;
+  border-radius:15px;
+  background:#000;
+  color:var(--accent);
+  margin-bottom:20px;
+}
+
+/* Neon display glow */
+body.neon .display{
+  box-shadow: 0 0 15px var(--accent),
+              0 0 30px var(--accent);
+}
+
+/* ===== BUTTONS ===== */
+.buttons{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+}
+
+button{
+  padding:20px;
+  font-size:1.3rem;
+  border:none;
+  border-radius:14px;
+  background:var(--btn);
+  color:var(--text);
+  cursor:pointer;
+  transition:.2s;
+}
+
+/* Normal hover */
+button:hover{
+  transform:scale(1.05);
+  background:var(--accent);
+  color:#fff;
+}
+
+/* Neon glow hover */
+body.neon button:hover{
+  box-shadow: 0 0 15px var(--accent),
+              0 0 30px var(--accent),
+              0 0 50px var(--accent);
+}
+
+/* ===== TOP BAR ===== */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:10px;
+}
+select{
+  padding:8px;
+  border-radius:10px;
+  border:none;
+}
+
+/* ===== HISTORY ===== */
+.history{
+  width:220px;
+  background:var(--panel);
+  padding:15px;
+  border-radius:15px;
+  overflow-y:auto;
+  font-size:14px;
+}
+.history h3{
+  margin-top:0;
+}
+.history div{
+  border-bottom:1px solid #333;
+  padding:5px 0;
+}
+</style>
+</head>
+
+<body class="glass">
+
+<div class="app">
+
+  <!-- CALCULATOR -->
+  <div class="calculator">
+    <div class="topbar">
+      <select onchange="setTheme(this.value)">
+        <option value="glass">Glass</option>
+        <option value="neon">Neon</option>
+      </select>
+      <button onclick="clearAll()">C</button>
+    </div>
+
+    <input id="display" class="display" disabled>
+
+    <div class="buttons">
+      <button onclick="del()">⌫</button>
+      <button onclick="add('(')">(</button>
+      <button onclick="add(')')">)</button>
+      <button onclick="add('/')">÷</button>
+
+      <button onclick="add('7')">7</button>
+      <button onclick="add('8')">8</button>
+      <button onclick="add('9')">9</button>
+      <button onclick="add('*')">×</button>
+
+      <button onclick="add('4')">4</button>
+      <button onclick="add('5')">5</button>
+      <button onclick="add('6')">6</button>
+      <button onclick="add('-')">−</button>
+
+      <button onclick="add('1')">1</button>
+      <button onclick="add('2')">2</button>
+      <button onclick="add('3')">3</button>
+      <button onclick="add('+')">+</button>
+
+      <button onclick="add('0')" style="grid-column:span 2">0</button>
+      <button onclick="add('.')">.</button>
+      <button onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="history" id="history">
+    <h3>History</h3>
+  </div>
+
+</div>
+
+<script>
+const display = document.getElementById("display");
+const historyBox = document.getElementById("history");
+
+function add(val){
+  display.value += val;
+}
+function del(){
+  display.value = display.value.slice(0,-1);
+}
+function clearAll(){
+  display.value="";
+}
+function calculate(){
+  try{
+    const res = eval(display.value);
+    historyBox.innerHTML += `<div>${display.value} = <b>${res}</b></div>`;
+    display.value = res;
+  }catch{
+    display.value="Error";
+  }
+}
+function setTheme(theme){
+  document.body.className = theme;
+}
+
+/* Keyboard Support */
+document.addEventListener("keydown", e=>{
+  if(/[0-9+\-*/().]/.test(e.key)) add(e.key);
+  if(e.key==="Enter") calculate();
+  if(e.key==="Backspace") del();
+});
+</script>
+
+</body>
+</html>
